@@ -1,16 +1,25 @@
-// This is the code for server.js
+// The NEW and IMPROVED server.js for deployment
 const express = require('express');
 const { nanoid } = require('nanoid');
-const cors = require('cors');
+const path = require('path'); // Import the 'path' module
 
 const app = express();
-const PORT = 3000;
+// Render provides a PORT environment variable. We must use it.
+const PORT = process.env.PORT || 3000;
 
 const snippets = {};
 
-app.use(cors());
 app.use(express.json());
 
+// --- Serve the HTML file ---
+// This tells the server to send your index.html file when someone visits your site
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+
+// --- API Endpoints (These stay the same) ---
 app.post('/api/create', (req, res) => {
     const code = req.body.code;
     if (!code) {
@@ -18,7 +27,6 @@ app.post('/api/create', (req, res) => {
     }
     const id = nanoid(10);
     snippets[id] = { code: code };
-    console.log(`Snippet created with ID: ${id}`);
     res.json({ id: id });
 });
 
@@ -33,5 +41,5 @@ app.get('/api/snippet/:id', (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`🚀 Server is running at http://localhost:${PORT}`);
+    console.log(`Server is running on port ${PORT}`);
 });
